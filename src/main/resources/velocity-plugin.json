@@ -9,8 +9,8 @@
   "description": "一个为Velocity代理服务器提供帮助命令的插件，可以根据玩家所在服务器显示不同的帮助信息",
   "dependencies": [
     {
-      "id": "velocity-proxy",
-      "load": "SERVER_STARTING"
+      "id": "velocity",
+      "load": "EARLY"
     }
   ]
 }

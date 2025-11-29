@@ -4,8 +4,11 @@ import com.google.inject.Inject;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.plugin.Plugin;
+import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.ProxyServer;
 import org.slf4j.Logger;
+
+import java.nio.file.Path;
 
 /**
  * NekoCommandHelp 主插件类
@@ -27,6 +30,10 @@ public class NekoCommandHelp {
     @Inject
     private ProxyServer proxyServer;
     
+    @Inject
+    @DataDirectory
+    private Path dataDirectory;
+    
     private HelpCommand helpCommand;
 
     /**
@@ -37,6 +44,9 @@ public class NekoCommandHelp {
     public void onProxyInitialization(ProxyInitializeEvent event) {
         // 创建HelpCommand实例
         helpCommand = new HelpCommand(this, logger);
+        
+        // 在初始化时加载配置（"释放"配置）
+        helpCommand.loadConfig();
         
         // 注册Help命令
         proxyServer.getCommandManager().register(
@@ -50,6 +60,14 @@ public class NekoCommandHelp {
             new NhCommand(this, logger, helpCommand)
         );
         
-        logger.info("NekoCommandHelp 插件加载成功！");
+        logger.info("NekoCommandHelp 插件加载成功！配置已加载。");
+    }
+    
+    /**
+     * 获取插件数据目录
+     * @return 数据目录路径
+     */
+    public Path getDataDirectory() {
+        return dataDirectory;
     }
 }

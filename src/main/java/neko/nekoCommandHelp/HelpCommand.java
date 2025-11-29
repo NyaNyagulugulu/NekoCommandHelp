@@ -8,7 +8,12 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.slf4j.Logger;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.ArrayList;
@@ -35,26 +40,47 @@ public class HelpCommand implements SimpleCommand {
     public HelpCommand(NekoCommandHelp plugin, Logger logger) {
         this.plugin = plugin;
         this.logger = logger;
-        loadConfig();
     }
     
     /**
      * 从配置文件加载帮助消息
-     * 从插件的资源目录中读取config.yml文件
+     * 从插件的数据目录中读取config.yml文件
      */
     @SuppressWarnings("unchecked")
     public void loadConfig() {
         try {
             Yaml yaml = new Yaml(new SafeConstructor());
             
-            // 尝试从resources目录加载配置
-            InputStream inputStream = getClass().getClassLoader().getResourceAsStream("config.yml");
-            if (inputStream != null) {
-                config = yaml.load(inputStream);
+            // 获取插件数据目录中的配置文件
+            Path configPath = plugin.getDataDirectory().resolve("config.yml").toAbsolutePath();
+            File configFile = configPath.toFile();
+            
+            // 如果配置文件不存在，则从资源文件复制默认配置
+            if (!configFile.exists()) {
+                // 确保目录存在
+                configFile.getParentFile().mkdirs();
+                
+                // 从JAR资源复制默认配置
+                try (InputStream defaultConfigStream = getClass().getClassLoader().getResourceAsStream("config.yml")) {
+                    if (defaultConfigStream != null) {
+                        Files.copy(defaultConfigStream, configPath);
+                        logger.info("默认配置文件已创建: {}", configPath);
+                    } else {
+                        logger.error("无法找到默认配置文件模板！");
+                        config = Map.of();
+                        return;
+                    }
+                } catch (IOException e) {
+                    logger.error("复制默认配置文件时出错：", e);
+                    config = Map.of();
+                    return;
+                }
+            }
+            
+            // 从插件目录加载配置文件
+            try (FileInputStream fileInputStream = new FileInputStream(configFile)) {
+                config = yaml.load(fileInputStream);
                 logger.info("帮助配置文件加载成功！");
-            } else {
-                logger.error("无法从资源目录加载config.yml！");
-                config = Map.of();
             }
         } catch (Exception e) {
             logger.error("加载配置文件时出错：", e);
