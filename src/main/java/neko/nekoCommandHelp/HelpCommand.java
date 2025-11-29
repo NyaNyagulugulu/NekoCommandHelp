@@ -156,12 +156,14 @@ public class HelpCommand implements SimpleCommand {
     /**
      * 根据服务器名称获取相应的帮助消息
      * 新格式：支持一条消息在多个服务器上显示
+     * 优先级：特定服务器配置 > 通配符(*)配置
      * @param serverName 服务器名称
      * @return 帮助消息列表
      */
     @SuppressWarnings("unchecked")
     private List<String> getHelpMessagesForServer(String serverName) {
-        List<String> result = new ArrayList<>();
+        List<String> specificResult = new ArrayList<>();
+        List<String> globalResult = new ArrayList<>();
         
         if (config != null && config.containsKey("help_messages")) {
             // 新的配置格式应该是一个列表，每项包含server和msg字段
@@ -173,21 +175,29 @@ public class HelpCommand implements SimpleCommand {
                         List<String> servers = (List<String>) helpMessage.get("server");
                         List<String> messages = (List<String>) helpMessage.get("msg");
                         
-                        // 检查当前服务器是否在配置的服务器列表中
-                        if (servers.contains("*") || servers.contains(serverName)) {
-                            result.addAll(messages);
+                        // 如果当前服务器在配置的服务器列表中
+                        if (servers.contains(serverName)) {
+                            specificResult.addAll(messages);
+                        }
+                        // 保存通配符配置作为备选
+                        else if (servers.contains("*")) {
+                            globalResult.addAll(messages);
                         }
                     }
                 }
             }
         }
         
-        // 如果没有找到配置，返回默认消息
-        if (result.isEmpty()) {
-            result.add("&c没有找到帮助信息配置！");
+        // 如果找到了特定服务器的配置，则只返回特定配置
+        // 否则返回全局配置
+        if (!specificResult.isEmpty()) {
+            return specificResult;
+        } else if (!globalResult.isEmpty()) {
+            return globalResult;
         }
         
-        return result;
+        // 如果没有找到任何配置，返回默认消息
+        return List.of("&c没有找到帮助信息配置！");
     }
     
     /**
