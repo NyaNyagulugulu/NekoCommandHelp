@@ -1,0 +1,16 @@
+{
+  "id": "nekocommandhelp",
+  "name": "NekoCommandHelp",
+  "version": "1.0-SNAPSHOT",
+  "main": "neko.nekoCommandHelp.NekoCommandHelp",
+  "authors": [
+    "不穿胖次の小奶猫"
+  ],
+  "description": "一个为Velocity代理服务器提供帮助命令的插件，可以根据玩家所在服务器显示不同的帮助信息",
+  "dependencies": [
+    {
+      "id": "velocity-proxy",
+      "load": "SERVER_STARTING"
+    }
+  ]
+}
